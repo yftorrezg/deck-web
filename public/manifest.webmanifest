@@ -1,0 +1,2 @@
+{ "name": "Mis Stream Decks", "short_name": "Decks", "start_url": "/", "display": "standalone",
+  "background_color": "#101114", "theme_color": "#101114", "icons": [{ "src": "icono.svg", "sizes": "any", "type": "image/svg+xml" }] }

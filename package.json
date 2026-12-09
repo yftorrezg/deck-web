@@ -1,0 +1,12 @@
+{
+  "name": "deck-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "netlify dev",
+    "deploy": "netlify deploy --prod"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^11.1.12"
+  }
+}

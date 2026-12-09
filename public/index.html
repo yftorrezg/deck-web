@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101114">
+  <title>Mis Stream Decks</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icono.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <form id="entrar" hidden>
+    <h1>Mis Stream Decks</h1>
+    <label for="clave">Contraseña</label>
+    <input id="clave" type="password" autocomplete="current-password" required>
+    <button type="submit" class="principal">Entrar</button>
+    <p id="entrar-error" role="alert"></p>
+  </form>
+
+  <div id="app" hidden>
+    <header>
+      <nav id="decks" aria-label="Deck"></nav>
+      <div class="modos" role="group" aria-label="Modo">
+        <button data-modo="editar" aria-pressed="true">Editar</button>
+        <button data-modo="probar" aria-pressed="false">Probar</button>
+      </div>
+      <button id="historial">Historial</button>
+      <button id="salir">Salir</button>
+    </header>
+
+    <nav id="paginas" aria-label="Página"></nav>
+
+    <main>
+      <section id="tablero">
+        <div id="rejilla-marco"><div id="rejilla"></div></div>
+        <p id="pie"></p>
+      </section>
+      <aside id="editor" aria-label="Tecla seleccionada"></aside>
+    </main>
+
+    <footer>
+      <span id="estado" role="status"></span>
+      <button id="descartar" hidden>Descartar</button>
+      <button id="guardar" class="principal" disabled>Guardar</button>
+    </footer>
+  </div>
+
+  <dialog id="dialogo"></dialog>
+  <div id="aviso" role="status" aria-live="polite"></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
