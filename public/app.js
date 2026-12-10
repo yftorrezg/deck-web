@@ -282,7 +282,11 @@ function dialogoAccion(original) {
         oninput: (e) => { a.pasos = e.target.value.split("\n").map((s) => s.trim()).filter(Boolean); } })));
     } else if (t.campo) {
       campos.push(campo(t.nombre, el("textarea", { value: a[t.campo] ?? "", placeholder: t.ayuda, spellcheck: false, autocapitalize: "off",
-        oninput: (e) => { a[t.campo] = e.target.value.trim(); } })));
+        oninput: (e) => {
+          const v = e.target.value; // el texto a pegar se guarda tal cual, con sus espacios finales
+          a[t.campo] = a.tipo === "pegar" ? v : a.tipo === "atajo" ? v.trim().toLowerCase() : v.trim();
+        } })));
+      if (a.tipo === "atajo") campos.push(campo("Palabra corta bajo el atajo", el("input", { value: a.en ?? "", oninput: (e) => poner("en", e.target.value) })));
     }
 
     const selIcono = el("select", { onchange: (e) => { poner("icono", e.target.value); dibujar(); } },

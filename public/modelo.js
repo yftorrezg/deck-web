@@ -13,12 +13,17 @@ export const TIPOS = {
   carpeta: { nombre: "Abrir carpeta", campo: "ruta", ayuda: "/home/yafer/…" },
   hypr: { nombre: "Orden de Hyprland", campo: "dsp", ayuda: "hl.dsp.window.close()" },
   teclas: { nombre: "Simular teclas", campo: "teclas", ayuda: "[k(Super,Press),k(uni('1')),k(Super,Release)]" },
+  atajo: { nombre: "Atajo de teclado", campo: "atajo", ayuda: "ctrl+shift+t" },
+  pegar: { nombre: "Pegar un texto", campo: "pegar", ayuda: "El texto que se pegará (no pulsa Enter)" },
   multi: { nombre: "Varias acciones", campo: "pasos", ayuda: "un comando por línea" },
   brillo: { nombre: "Brillo del deck", campo: null },
 };
 const NOMBRE_PAGINA = /^[\p{L}\p{N}_][\p{L}\p{N}_ .+-]{0,29}$/u;
 const NOMBRE_ICONO = /^\w[\w.-]{0,80}\.png$/;
 const COLOR = /^#[0-9a-fA-F]{6}$/;
+const TECLA = "(?:[a-z0-9]|f(?:[1-9]|1[0-2])|escape|backspace|tab|enter|space|home|up|pageup|left|right|end|down|pagedown|insert|delete|[-=\\[\\];'`\\\\,./])";
+const COMBO = `(?:(?:ctrl|shift|alt|super)\\+)*${TECLA}`;
+const ATAJO = new RegExp(`^${COMBO}(?: ${COMBO})*$`);
 const DECORATIVO = /[\p{So}\p{Sk}\p{Mn}\p{Me}\p{Cf}\p{Co}\p{Cs}]/gu;
 
 export const limpiar = (s) => s.replace(DECORATIVO, "").replace(/\s+/g, " ").trim();
@@ -45,6 +50,8 @@ export function validar(m) {
     }
     const campo = TIPOS[c.tipo].campo;
     if (campo && !c[campo]?.length) e.push(`«${nombre}»: falta «${campo}»`);
+    if (c.tipo === "atajo" && typeof c.atajo === "string" && c.atajo && !ATAJO.test(c.atajo))
+      e.push(`«${nombre}»: atajo no válido (ejemplo: ctrl+shift+t)`);
     if (c.icono && !iconoValido(c.icono)) e.push(`«${nombre}»: nombre de ícono no permitido`);
   }
   for (const [deck, paginas] of Object.entries(decks)) {
@@ -88,6 +95,18 @@ export function etiquetaComando(valor, en) {
   return en && en.toLowerCase() !== teclas.toLowerCase() ? `${teclas}\n${en}` : teclas;
 }
 
+// Igual que etiqueta_atajo() en deck-aplicar.py.
+export function etiquetaAtajo(atajo, en) {
+  const nombres = { escape: "Esc", left: "←", right: "→", up: "↑", down: "↓", pageup: "PgUp", pagedown: "PgDn",
+    delete: "Supr", backspace: "⌫", space: "Espacio" };
+  const mayus = (t) => nombres[t] ?? t.charAt(0).toUpperCase() + t.slice(1).toLowerCase();
+  const partes = atajo.split(/\s+/).filter(Boolean).map((c) => c.split("+").map(mayus));
+  let texto = partes.map((p) => p.join("+")).join(" ");
+  if (texto.length > 9 && partes.length === 1 && partes[0].length > 1) texto = `${partes[0].slice(0, -1).join("+")}\n+ ${partes[0].at(-1)}`;
+  else if (texto.length > 9 && partes.length > 1) texto = partes.map((p) => p.join("+")).join("\n");
+  return en ? `${texto}\n${en}` : texto;
+}
+
 // Qué se ve en una tecla: { texto, fondo, color, icono, tipo }
 export function vista(m, deck, pagina, celda) {
   const paginas = m.decks[deck];
@@ -100,6 +119,7 @@ export function vista(m, deck, pagina, celda) {
   const c = m.catalogo[celda];
   if (!c) return { tipo: "libre" };
   let texto = c.texto ?? celda;
+  if (c.tipo === "atajo" && c.texto === undefined) texto = etiquetaAtajo(c.atajo, c.en);
   if (c.tipo === "agente") {
     const valor = c[agenteDe(pagina)];
     if (!valor) return { tipo: "sinvalor", texto: celda };
@@ -121,6 +141,8 @@ export function describir(m, deck, pagina, celda) {
     if (v === "captura") return `Captura una región y la pega en ${agente}.`;
     return v.startsWith("/") ? `Escribe ${v} y pulsa Enter en ${agente}.` : `Pulsa ${v} en ${agente}.`;
   }
+  if (c.tipo === "atajo") return `Pulsa ${c.atajo} en la ventana enfocada.`;
+  if (c.tipo === "pegar") return `Pega este texto (sin Enter): ${c.pegar}`;
   if (c.tipo === "brillo") return "Apaga o enciende las pantallas del deck.";
   if (c.tipo === "multi") return `Ejecuta en cadena: ${c.pasos?.join("  ·  ")}`;
   return `${TIPOS[c.tipo].nombre}: ${c[TIPOS[c.tipo].campo]}`;
